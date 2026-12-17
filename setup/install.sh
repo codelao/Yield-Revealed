@@ -2,8 +2,8 @@
 
 set -eu
 
-LINUX_INSTALL_DIR="$HOME/.local/share/Yield Revealed"
-MACOS_INSTALL_DIR="$HOME/Applications/Yield Revealed"
+LINUX_INSTALL_DIR="$HOME/Yield-Revealed"
+MACOS_INSTALL_DIR="$HOME/Applications/Yield-Revealed"
 
 
 banner() {                                              

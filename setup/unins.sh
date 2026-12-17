@@ -2,8 +2,8 @@
 
 set -eu
 
-LINUX_INSTALL_DIR="$HOME/.local/share/Yield Revealed"
-MACOS_INSTALL_DIR="$HOME/Applications/Yield Revealed"
+LINUX="$HOME/Yield-Revealed"
+MACOS="$HOME/Applications/Yield-Revealed"
 
 
 error() {
@@ -24,11 +24,11 @@ success() {
 OS="$(uname -s)"
 case $OS in
     Darwin)
-        INSTALL_DIR=$MACOS_INSTALL_DIR
+        UNINS_DIR=$MACOS
         ;;
 
     Linux)
-        INSTALL_DIR=$LINUX_INSTALL_DIR
+        UNINS_DIR=$LINUX
         ;;
 
     *)
@@ -39,12 +39,20 @@ esac
 
 info "Removing application folder..."
 
-rm -rf "$INSTALL_DIR"
+if [ -e "$UNINS_DIR" ]; then
+    rm -rf "$UNINS_DIR"
+else
+    error "Application not found at default path."
+fi
 
 
 info "Removing launcher..."
 
-sudo rm -f /usr/local/bin/YieldRevealed
+if [ -e "/usr/local/bin/YieldRevealed" ]; then
+    sudo rm -f /usr/local/bin/YieldRevealed
+else
+    error "Launcher not found at default path."
+fi
 
 
 success
