@@ -1,63 +1,77 @@
 const path = require("path");
 const express = require("express");
-const { spawn } = require("child_process");
 const messages = require('./messages.json');
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const PYTHON_BIN = process.env.PYTHON_BIN || "python3";
+const PREDICT_URL = process.env.PREDICT_URL || "http://127.0.0.1:8000/predict";
+const PREDICT_TIMEOUT_MS = 15000;
 
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.post("/api/predict", (req, res) => {
-  const { state, crop, year, annualRainfall, monsoonRainfall, previousYearYield } = req.body;
+app.post("/api/predict", async (req, res) => {
+  const { state, crop, year, annualRainfall, monsoonRainfall, previousYearYield } = req.body ?? {};
   if (
-    typeof state !== "string" || state.trim() === "" ||
-    typeof crop !== "string" || crop.trim() === "" ||
-    !Number.isFinite(year) ||
-    !Number.isFinite(annualRainfall) ||
-    !Number.isFinite(monsoonRainfall) ||
-    !Number.isFinite(previousYearYield)
+    typeof state !== "string" || state.trim() === "" || state.length > 100 ||
+    typeof crop !== "string" || crop.trim() === "" || crop.length > 100 ||
+    !Number.isInteger(year) || year < 1998 || year > 2100 ||
+    !Number.isFinite(annualRainfall) || annualRainfall < 200.0 || annualRainfall > 4000.0 ||
+    !Number.isFinite(monsoonRainfall) || monsoonRainfall < 200.0 || monsoonRainfall > 2500.0 ||
+    !Number.isFinite(previousYearYield) || previousYearYield < 0.0 || previousYearYield > 500.0
   ) {
     return res.status(400).json({ error: messages.errors.invalid_input });
   }
 
-  const args = ["-m", "src.run", state, crop, String(year), String(annualRainfall), String(monsoonRainfall), String(previousYearYield)];
-  const child = spawn(PYTHON_BIN, args, { cwd: __dirname });
-  //console.debug("Starting", PYTHON_BIN, "with", args)
+  try {
+    const response = await fetch(
+      PREDICT_URL,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          state: state.trim(),
+          crop: crop.trim(),
+          year,
+          annualRainfall,
+          monsoonRainfall,
+          previousYearYield,
+        }),
+        signal: AbortSignal.timeout(PREDICT_TIMEOUT_MS),
+      }
+    );
 
-  let stdout = "";
-  let stderr = "";
-  child.stdout.on("data", (chunk) => { stdout += chunk; });
-  child.stderr.on("data", (chunk) => { stderr += chunk; });
-
-  child.on("error", (err) => {
-    console.error(err);
-    if (!res.headersSent) res.status(500).json({ error: messages.errors.script_exec });
-  });
-
-  child.on("close", (code) => {
-    if (res.headersSent) return;
-    if (code !== 0) {
-      console.error(stderr.trim());
+    if (!response.ok) {
+      console.error(response.status, await response.text());
       return res.status(500).json({ error: messages.errors.script_results });
     }
-    var lines = stdout.trim().split("\n");
-    var lastLine = lines[lines.length - 1];
+    let result;
     try {
-      const result = JSON.parse(lastLine);
-      res.json(result);
+      result = await response.json();
     } catch (err) {
-      console.error(stdout);
-      res.status(500).json({ error: messages.errors.parsing });
+      console.error(err);
+      return res.status(500).json({ error: messages.errors.parsing });
     }
-  });
+    res.json(result);
+
+  } catch (error) {
+    console.error(error);
+    const status = error.name === "TimeoutError" ? 504 : 502;
+    res.status(status).json({ error: messages.errors.script_exec });
+  }
+});
+
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed" || err.type === "entity.too.large") {
+    return res.status(400).json({ error: messages.errors.invalid_input });
+  }
+  next(err);
 });
 
 
-
-
-app.listen(PORT, async () => {
-  console.log(`Server is up on http://localhost:${PORT}`);
+app.listen(PORT, "127.0.0.1", () => {
+  console.log(`Server is up on http://127.0.0.1:${PORT}`);
 });

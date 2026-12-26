@@ -1,5 +1,6 @@
 import pytest, pandas as pd
-from src.run import predict, _features
+from src.__config__ import _features
+from src.run import predict
 
 
 def test_prediction_format():
@@ -10,8 +11,8 @@ def test_prediction_format():
            _features[4]: 123.4,
            _features[5]: 1.23
     }])
-    result, confidence = predict(df)
-    assert result in [0, 1]
+    prediction, confidence = predict(df).values()
+    assert prediction in [0, 1]
     assert type(confidence) == str or confidence == None
 
 def test_prediction_result_0():
@@ -22,7 +23,7 @@ def test_prediction_result_0():
            _features[4]: 1253.2,
            _features[5]: 1.49
     }])
-    result = predict(df)[0]
+    result = predict(df)["target_prediction"]
     assert result == 0
 
 def test_prediction_result_1():
@@ -33,7 +34,7 @@ def test_prediction_result_1():
            _features[4]: 313.7,
            _features[5]: 0.85
     }])
-    result = predict(df)[0]
+    result = predict(df)["target_prediction"]
     assert result == 1
 
 def test_invalid_df():
