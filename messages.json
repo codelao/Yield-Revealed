@@ -1,6 +1,6 @@
 {
     "errors": {
-        "invalid_input": "Invalid input!",
+        "invalid_input": "Invalid input",
         "script_exec": "Script execution failed",
         "script_results": "Script did not finish properly",
         "parsing": "Results parsing failed"
