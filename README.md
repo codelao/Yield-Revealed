@@ -22,3 +22,5 @@
   - [Windows](https://github.com/codelao/Yield-Revealed/wiki/Installation#windows)
   - [Linux/macOS](https://github.com/codelao/Yield-Revealed/wiki/Installation#linuxmacos)
   - [Manual Installation](https://github.com/codelao/Yield-Revealed/wiki/Installation#manual-installation)
+- [API](https://github.com/codelao/Yield-Revealed/wiki/API)
+  - [/predict](https://github.com/codelao/Yield-Revealed/wiki/API#predict)
