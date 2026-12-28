@@ -6,13 +6,13 @@ LINUX_INSTALL_DIR="$HOME/Yield-Revealed"
 MACOS_INSTALL_DIR="$HOME/Applications/Yield-Revealed"
 
 
-banner() {                                              
+banner() {
     printf " __ __ _     _   _ _____                 _       _   \n"
     printf "|  |  |_|___| |_| | __  |___ _ _ ___ ___| |___ _| |  \n"
     printf "|_   _| | -_| | . |    -| -_| | | -_| .'| | -_| . |  \n"
     printf "  |_| |_|___|_|___|__|__|___|\_/|___|__,|_|___|___|  \n"
     printf "                     by CodeLao                      \n"
-    printf "                  ~~~ Installer ~~~                  \n\n\n"  
+    printf "                  ~~~ Installer ~~~                  \n\n\n"
 }
 
 error() {
@@ -110,7 +110,10 @@ cat > bin/YieldRevealed.sh <<EOF
 #!/usr/bin/env bash
 
 AppDir="$INSTALL_DIR"
-cd "\$AppDir"
+cd "\$AppDir" >/dev/null 2>&1 || {
+    printf "Application not found at default path ($HOME).\n"
+    exit 1
+}
 export PYTHON_BIN="\$AppDir/.venv/bin/python"
 
 exec node server.js
