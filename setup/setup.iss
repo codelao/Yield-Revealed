@@ -1,5 +1,5 @@
 #define MyAppName "Yield Revealed"
-#define MyAppVersion "0.10.6-beta"
+#define MyAppVersion "0.10.7-beta"
 #define MyAppPublisher "CodeLao"
 
 [Setup]

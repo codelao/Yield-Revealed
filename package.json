@@ -1,6 +1,6 @@
 {
   "name": "Yield Revealed",
-  "version": "0.10.6-beta",
+  "version": "0.10.7-beta",
   "description": "Forecasts agricultural production standing based on historical rainfall levels",
   "main": "server.js",
   "scripts": {
