@@ -42,7 +42,7 @@ info "Removing application folder..."
 if [ -e "$UNINS_DIR" ]; then
     rm -rf "$UNINS_DIR"
 else
-    error "Application not found at default path."
+    error "Application not found at default path ($HOME)."
 fi
 
 
@@ -51,7 +51,7 @@ info "Removing launcher..."
 if [ -e "/usr/local/bin/YieldRevealed" ]; then
     sudo rm -f /usr/local/bin/YieldRevealed
 else
-    error "Launcher not found at default path."
+    error "Launcher not found at default path ($HOME)."
 fi
 
 
