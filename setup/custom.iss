@@ -21,7 +21,7 @@ Source: "..\package-lock.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\requirements.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\server.js"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\src\*"; DestDir: "{app}\src"; Flags: ignoreversion
-Source: "..\public\*"; DestDir: "{app}\public"; Flags: ignoreversion
+Source: "..\public\*"; DestDir: "{app}\public"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\models\*"; DestDir: "{app}\models"; Flags: ignoreversion
 
 [Icons]
