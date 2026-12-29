@@ -3,6 +3,8 @@
 setlocal
 chcp 65001 >nul
 
+set INSTALL_DIR="%SystemDrive%\Program Files\Yield Revealed"
+
 
 :banner
 echo  __ __ _     _   _ _____                 _       _ 
@@ -11,9 +13,8 @@ echo ^|_   _^| ^| -_^| ^| . ^|    -^| -_^| ^| ^| -_^| .'^| ^| -_^| . ^|
 echo   ^|_^| ^|_^|___^|_^|___^|__^|__^|___^|\_/^|___^|__,^|_^|___^|___^|
 echo                      by CodeLao
 echo                   ~~~ Installer ~~~
-
-
-set INSTALL_DIR="%SystemDrive%\Program Files\Yield Revealed"
+echo(
+echo(
 
 
 :banner
